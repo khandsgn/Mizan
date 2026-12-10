@@ -5,22 +5,11 @@
 @layer base {
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    background-color: #F6F3EC;
-    color: #0B1F17;
-  }
-
-  .dark body {
-    background-color: #06100C;
-    color: #ECE8DF;
   }
 
   .font-display {
-    font-family: 'Cormorant Garamond', Georgia, serif;
-    letter-spacing: -0.01em;
-  }
-
-  .font-arabic {
-    font-family: 'Amiri', 'Traditional Arabic', serif;
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    letter-spacing: -0.02em;
   }
 
   .mono-num {
@@ -29,45 +18,32 @@
   }
 }
 
-.bg-mizan-canvas {
-  background-color: #F6F3EC;
-}
-
-.dark .bg-mizan-canvas {
-  background-color: #06100C;
-}
-
-/* Architectural double-line gold frame accent */
-.gold-rule-top {
-  border-top: 2px solid #C5A059;
-}
-
-/* Sovereign Malachite & Brushed Gold Range Slider */
-input[type='range'].mizan-slider {
+input[type='range'].lab-slider {
   -webkit-appearance: none;
   appearance: none;
-  height: 4px;
-  border-radius: 0px;
-  background: #D8D1C2;
+  height: 5px;
+  border-radius: 999px;
+  background: #CBD5E1;
   outline: none;
 }
 
-.dark input[type='range'].mizan-slider {
-  background: #142920;
+.dark input[type='range'].lab-slider {
+  background: #1E293B;
 }
 
-input[type='range'].mizan-slider::-webkit-slider-thumb {
+input[type='range'].lab-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 13px;
-  height: 13px;
-  transform: rotate(45deg);
-  background: #0A2E21;
-  border: 1.5px solid #C5A059;
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  background: #0F766E;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.3);
   cursor: pointer;
 }
 
-.dark input[type='range'].mizan-slider::-webkit-slider-thumb {
-  background: #C5A059;
-  border: 1.5px solid #06100C;
+.dark input[type='range'].lab-slider::-webkit-slider-thumb {
+  background: #14B8A6;
+  border: 2px solid #0B111E;
 }

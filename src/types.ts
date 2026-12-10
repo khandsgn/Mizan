@@ -1,163 +1,198 @@
-export type TabId =
-  | 'overview'
-  | 'studio-data'
-  | 'ml-lab'
-  | 'simulator'
-  | 'reports';
+export type TopicId = 'kmeans' | 'inflation';
 
-export type Region =
-  | 'Toshkent'
-  | "Farg'ona vodiysi"
-  | 'Samarqand'
-  | 'Buxoro'
-  | 'Qashqadaryo';
+export type SectionId = 'predict' | 'data' | 'model' | 'reports';
 
-export type IslamicProduct = 'Murabaha' | 'Ijara' | 'Salam' | 'Musharaka';
+export type ImputeMethod = 'median' | 'mean' | 'drop';
+export type ScaleMethod = 'zscore' | 'minmax' | 'none';
 
-export interface RawRecord {
+export interface PrepOptions {
+  impute: ImputeMethod;
+  scale: ScaleMethod;
+  trainRatio: number; // 0.6..0.9
+}
+
+/* ==================== TOPIC #4: BANK CUSTOMERS (K-MEANS) ==================== */
+
+export interface CustomerRaw {
   id: string;
-  /** Shariatga mos xizmat talabi (%) - 10..95 */
-  shariatTalabi: number | null;
-  /** Raqamlashtirish & BNPL tayyorligi (ball) - 0..100 */
-  raqamlashtirish: number | null;
-  /** Ustav kapitali (mlrd so'm) - 5..80 (50 mlrd = islomiy mikromoliya banki chegarasi) */
-  kapitalHajmi: number | null;
-  /** Soliq va operatsion to'siq indeksi (ball) - 1..10 */
-  soliqYuklamasi: number | null;
-  hudud: Region;
-  mahsulotTuri: IslamicProduct;
-  /** Target: 1 = Yuqori 5 yillik ta'sir / Islomiy transformatsiya, 0 = Cheklangan ta'sir */
-  yuqoriTasir: 0 | 1;
+  /** Oylik daromad (mln so'm) */
+  daromad: number | null;
+  /** Oylik xarajat (mln so'm) */
+  xarajat: number | null;
+  /** Omonat miqdori (mln so'm) */
+  omonat: number | null;
+  /** Oylik tranzaksiyalar soni */
+  tranzaksiyalar: number | null;
 }
 
-export interface CleanRecord {
+export interface CustomerClean {
   id: string;
-  shariatTalabi: number;
-  raqamlashtirish: number;
-  kapitalHajmi: number;
-  soliqYuklamasi: number;
-  hudud: Region;
-  mahsulotTuri: IslamicProduct;
-  yuqoriTasir: 0 | 1;
+  daromad: number;
+  xarajat: number;
+  omonat: number;
+  tranzaksiyalar: number;
 }
 
-export type ImputationStrategy = 'median' | 'mean' | 'mode';
-export type EncodingStrategy = 'onehot' | 'label';
-export type ScalingStrategy = 'zscore' | 'minmax';
-
-export interface PreprocessingConfig {
-  imputeEnabled: boolean;
-  imputeStrategy: ImputationStrategy;
-  encodeEnabled: boolean;
-  encodeStrategy: EncodingStrategy;
-  scaleEnabled: boolean;
-  scaleStrategy: ScalingStrategy;
+export interface ScalerStats {
+  means: number[];
+  stds: number[];
+  mins: number[];
+  maxs: number[];
 }
 
-export interface FeatureStats {
-  means: Record<string, number>;
-  stds: Record<string, number>;
-  mins: Record<string, number>;
-  maxs: Record<string, number>;
-  medians: Record<string, number>;
+export interface KMeansPrepared {
+  trainRaw: CustomerClean[];
+  testRaw: CustomerClean[];
+  trainScaled: number[][];
+  testScaled: number[][];
+  scaler: ScalerStats;
+  imputedCells: number;
+  droppedRows: number;
+  options: PrepOptions;
+  preparedAt: string;
 }
 
-export interface ProcessedSample {
-  id: string;
-  raw: CleanRecord;
-  features: number[];
-  target: 0 | 1;
+export interface ClusterProfile {
+  clusterId: number;
+  label: string;
+  description: string;
+  color: string;
+  countTrain: number;
+  countTest: number;
+  centroidScaled: number[];
+  centroidRaw: {
+    daromad: number;
+    xarajat: number;
+    omonat: number;
+    tranzaksiyalar: number;
+  };
 }
 
-export interface PreprocessedDataset {
-  featureNames: string[];
-  featureLabels: string[];
-  samples: ProcessedSample[];
-  stats: FeatureStats;
-  imputedCount: number;
-  appliedAt: string;
-}
-
-export interface TrainingHyperparams {
-  trainRatio: number; // 0.6 - 0.9
-  learningRate: number; // 0.02, 0.05, 0.12, 0.25
-  l2Lambda: number; // 0, 0.01, 0.05, 0.1
-  epochs: number; // 100 - 800
-}
-
-export interface LossPoint {
-  epoch: number;
-  trainLoss: number;
-  testLoss: number;
-}
-
-export interface PredictionRow {
-  id: string;
-  raw: CleanRecord;
-  actual: 0 | 1;
-  prob: number;
-  z: number;
-}
-
-export interface TrainedModel {
-  isBaseline: boolean;
-  featureNames: string[];
-  featureLabels: string[];
-  weights: number[];
-  bias: number;
-  stats: FeatureStats;
-  preprocessingConfig: PreprocessingConfig;
-  hyperparams: TrainingHyperparams;
-  lossHistory: LossPoint[];
-  trainCount: number;
-  testCount: number;
-  initialLoss: number;
-  finalTrainLoss: number;
-  finalTestLoss: number;
-  rocAuc: number;
-  testPredictions: PredictionRow[];
+export interface KMeansModel {
+  k: number;
+  maxIter: number;
+  iterationsRun: number;
+  centroidsScaled: number[][];
+  profiles: ClusterProfile[];
+  trainAssignments: number[];
+  testAssignments: number[];
+  trainWcss: number;
+  testWcss: number;
+  trainSilhouette: number;
+  testSilhouette: number;
+  daviesBouldin: number;
+  elbowCurve: { k: number; wcss: number; silhouette: number }[];
+  featureVarianceScores: { feature: string; label: string; score: number }[];
+  scaler: ScalerStats;
+  options: PrepOptions;
   trainedAt: string;
 }
 
-export interface SimulatorInput {
+export interface CustomerInput {
   name: string;
-  shariatTalabi: number;
-  raqamlashtirish: number;
-  kapitalHajmi: number;
-  soliqYuklamasi: number;
-  hudud: Region;
-  mahsulotTuri: IslamicProduct;
+  daromad: string;
+  xarajat: string;
+  omonat: string;
+  tranzaksiyalar: string;
 }
 
-export interface FeatureContribution {
-  featureName: string;
-  label: string;
-  rawValue: string;
-  scaledValue: number;
-  weight: number;
-  contribution: number;
+export interface CustomerClusterPrediction {
+  clusterId: number;
+  profile: ClusterProfile;
+  distances: { clusterId: number; label: string; color: string; distance: number }[];
+  rawValues: { daromad: number; xarajat: number; omonat: number; tranzaksiyalar: number };
+  scaledValues: number[];
+  explanation: string;
 }
 
-export interface PredictionResult {
-  probability: number; // 0..1
-  z: number;
-  impactLevel: 'Yuqori' | "O'rtacha" | 'Past';
-  contributions: FeatureContribution[];
-  yearlyTrajectory: { year: number; sharePct: number; baselinePct: number; optimisticPct: number }[];
-  recommendation: string;
-}
+/* ==================== TOPIC #13: INFLATION IMPACT (REGRESSION) ==================== */
 
-export interface SavedReport {
+export type RegressionType = 'linear' | 'polynomial';
+
+export interface InflationRaw {
   id: string;
+  /** Boshlang'ich narx (ming so'm) */
+  boshlangichNarx: number | null;
+  /** Yillik inflyatsiya darajasi (%) */
+  inflyatsiya: number | null;
+  /** Yillar soni */
+  yillar: number | null;
+  /** Kelajakdagi haqiqiy/kuzatilgan narx (ming so'm) */
+  kelajakNarx: number | null;
+}
+
+export interface InflationClean {
+  id: string;
+  boshlangichNarx: number;
+  inflyatsiya: number;
+  yillar: number;
+  kelajakNarx: number;
+}
+
+export interface InflationPrepared {
+  trainRaw: InflationClean[];
+  testRaw: InflationClean[];
+  scaler: ScalerStats;
+  imputedCells: number;
+  droppedRows: number;
+  options: PrepOptions;
+  preparedAt: string;
+}
+
+export interface RegressionModel {
+  type: RegressionType;
+  featureNames: string[];
+  weights: number[]; // includes weights for engineered features
+  bias: number;
+  trainMetrics: { mae: number; rmse: number; r2: number };
+  testMetrics: { mae: number; rmse: number; r2: number };
+  testPoints: {
+    id: string;
+    actual: number;
+    predicted: number;
+    residual: number;
+    boshlangichNarx: number;
+    inflyatsiya: number;
+    yillar: number;
+  }[];
+  featureImportances: { feature: string; label: string; weight: number; sharePct: number }[];
+  scaler: ScalerStats;
+  options: PrepOptions;
+  trainedAt: string;
+}
+
+export interface InflationInput {
+  label: string;
+  boshlangichNarx: string; // so'm (or ming so'm — let's use ming so'm clearly or so'm cleanly!)
+  inflyatsiya: string; // %
+  yillar: string; // years
+}
+
+export interface InflationPrediction {
+  boshlangichNarx: number;
+  inflyatsiya: number;
+  yillar: number;
+  predictedFuturePrice: number;
+  compoundFormulaPrice: number;
+  purchasingPower: number; // What boshlangichNarx will be worth in today's money
+  purchasingPowerLossPct: number;
+  totalPriceIncreasePct: number;
+  yearlySeries: {
+    year: number;
+    predictedPrice: number;
+    purchasingPower: number;
+  }[];
+  explanation: string;
+}
+
+/* ==================== UNIFIED REPORTS ==================== */
+
+export interface SavedReportItem {
+  id: string;
+  topic: TopicId;
   createdAt: string;
-  name: string;
-  shariatTalabi: number;
-  raqamlashtirish: number;
-  kapitalHajmi: number;
-  soliqYuklamasi: number;
-  hudud: Region;
-  mahsulotTuri: IslamicProduct;
-  probability: number;
-  impactLevel: 'Yuqori' | "O'rtacha" | 'Past';
-  projected2031Share: number;
+  title: string;
+  inputsSummary: string;
+  resultSummary: string;
+  metricNote: string;
 }

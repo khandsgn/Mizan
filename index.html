@@ -3,16 +3,33 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MIZAN — O'zbekiston Islomiy Mikromoliya va Shariat Tahlil Terminali</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <title>Loyihalar — Portal</title>
+    <style>
+      body { font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; display: grid; place-items: center; min-height: 100vh; }
+      .wrap { max-width: 560px; width: 92%; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 28px; box-shadow: 0 4px 20px rgba(15,23,42,.05); }
+      h1 { font-size: 20px; margin: 0 0 8px; }
+      p { font-size: 13px; color: #64748b; margin: 0 0 20px; }
+      .grid { display: grid; gap: 12px; }
+      a { display: block; text-decoration: none; padding: 16px; border-radius: 10px; border: 1px solid #cbd5e1; color: #0f172a; transition: .15s; }
+      a:hover { border-color: #0f766e; background: #f0fdfa; }
+      .t { font-weight: 700; font-size: 15px; }
+      .s { font-size: 12px; color: #64748b; margin-top: 4px; }
+    </style>
   </head>
-  <body class="bg-[#F6F3EC] dark:bg-[#06100C] text-[#0B1F17] dark:text-[#ECE8DF] antialiased selection:bg-[#C5A059]/25 selection:text-[#081C15] dark:selection:text-[#E5C98B]">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+  <body>
+    <div class="wrap">
+      <h1>Amaliy Web-Ilovalar Portali</h1>
+      <p>Kerakli loyihani tanlang:</p>
+      <div class="grid">
+        <a href="./mijozlar/">
+          <div class="t">Segmenta — Bank mijozlarini guruhlash (K-means)</div>
+          <div class="s">Mavzu №4 · /mijozlar/</div>
+        </a>
+        <a href="./inflyatsiya/">
+          <div class="t">BozorQadr — Inflyatsiya ta'sirini baholash (Regressiya)</div>
+          <div class="s">Mavzu №13 · /inflyatsiya/</div>
+        </a>
+      </div>
+    </div>
   </body>
 </html>
